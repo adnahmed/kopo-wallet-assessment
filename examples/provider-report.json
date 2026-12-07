@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-07",
+  "payments": [
+    {
+      "providerReference": "testpay_replace_with_created_reference",
+      "amountMinor": 9999,
+      "currency": "NGN"
+    },
+    {
+      "providerReference": "provider-only-reference",
+      "amountMinor": 100,
+      "currency": "NGN"
+    }
+  ]
+}
