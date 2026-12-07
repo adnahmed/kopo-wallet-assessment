@@ -7,7 +7,7 @@ durability across crashes, or distributed correctness.
 ## Executed checks
 
 - npm run typecheck — exit 0.
-- npm test — 32 tests, 32 passed, 0 failed/skipped/cancelled (including the review audit).
+- npm test — 33 tests, 33 passed, 0 failed/skipped/cancelled (including audit and strict idempotency regression).
 - npm run build — exit 0.
 - npm run demo — exit 0; actual loopback HTTP top-ups and transfer, Alice 7000
   minor units / Bob 5000; provider-only, internal-only and amount mismatch present.
@@ -42,3 +42,7 @@ nonnegative concurrent accounting, immutable snapshots and safe-integer aggregat
   not an assertion of commercial/legal approval.
 - The historical GeekGenix paragraph deliberately separates confirmed work from
   proposed late/missing-event recovery; it invents no prior implementation details.
+- Follow-up review found and corrected validation taking precedence over a reserved
+  idempotency key: a changed schema-invalid body formerly returned 400 instead of
+  409. The new focused test failed before the fix and passed after; all 33 tests,
+  typecheck, build, demo and dependency audit then passed.

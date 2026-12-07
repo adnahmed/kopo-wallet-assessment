@@ -35,7 +35,7 @@ all three reconciliation mismatch categories.
 | Double-entry money movements | Immutable rows, each with equal debit/credit in one currency; no balance-edit API |
 | POST /transfers | fromUserId, toUserId, amountMinor, currency; required Idempotency-Key |
 | Concurrent debits cannot overdraw | One serial queue; synchronous balance-check/journal-append critical section |
-| Idempotent retry, including in progress | Reserve a canonical request fingerprint and the first result Promise before yielding; same result/status/ID replayed; changed validated body returns 409 |
+| Idempotent retry, including in progress | Reserve a canonical request fingerprint and the first result Promise before yielding; same result/status/ID replayed; any changed parsed body returns 409 |
 | POST /topups | Creates a pending top-up and generated providerReference |
 | Signed, duplicate/out-of-order events | Raw-body HMAC, inbox deduplication, async worker, one settlement per top-up |
 | Daily reconciliation | Endpoint and CLI compare gross successful top-ups by UTC provider-settlement day |

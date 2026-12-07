@@ -103,16 +103,25 @@ export class WalletService {
     if (amount > recovered) entries.push(this.entry(this.debtAccount(userId), settlement, amount - recovered, currency, reference, 'refund-debt'));
   }
 
+  /** Existing keys are checked before schema validation, so any changed parsed
+   * body conflicts rather than accidentally returning a validation error. */
+  replayTransfer(key: string, input: unknown): Promise<Outcome> | undefined {
+    const previous = this.retries.get(key);
+    if (!previous) return undefined;
+    const fields = input !== null && typeof input === 'object' && !Array.isArray(input)
+      ? new Map<string, unknown>(Object.entries(input)) : new Map<string, unknown>();
+    const fingerprint = JSON.stringify([fields.get('fromUserId'), fields.get('toUserId'),
+      fields.get('amountMinor'), fields.get('currency')]);
+    if (fields.size !== 4 || previous.fingerprint !== fingerprint) return Promise.resolve({
+      status: 409, body: Object.freeze({ error: Object.freeze({ code: 'IDEMPOTENCY_CONFLICT' }) }),
+    });
+    return previous.response;
+  }
   transfer(key: string, input: TransferInput): Promise<Outcome> {
+    const previous = this.replayTransfer(key, input);
+    if (previous) return previous;
     const payload = Object.freeze({ ...input });
     const fingerprint = JSON.stringify([payload.fromUserId, payload.toUserId, payload.amountMinor, payload.currency]);
-    const previous = this.retries.get(key);
-    if (previous) {
-      if (previous.fingerprint !== fingerprint) return Promise.resolve({
-        status: 409, body: Object.freeze({ error: { code: 'IDEMPOTENCY_CONFLICT' } }),
-      });
-      return previous.response;
-    }
     const response = this.executor.run((): Outcome => {
       try {
         const from = this.requireWallet(payload.fromUserId), to = this.requireWallet(payload.toUserId);

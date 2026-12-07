@@ -56,9 +56,11 @@ An idempotency key is reserved synchronously **before** the queued operation sta
 the record holds its canonical request fingerprint and Promise of its first result.
 Identical retries, including while pending, join that same Promise and replay the
 same status/body (including transfer ID and expected business errors). Reordered
-JSON keys do not change the fingerprint. Changed validated payload → 409. Keys are
-global in this demo, retained until process exit. Invalid schema requests are rejected
-before key reservation. In production, scope keys by authenticated principal and
+JSON keys do not change the fingerprint. Any changed parsed body under a reserved
+key returns 409, even if its fields are invalid or missing. Keys are global in this
+demo and retained until process exit. For new keys, invalid schema requests are
+rejected before reservation. Malformed JSON is rejected by the parser before the
+route. In production, scope keys by authenticated principal and
 persist their results transactionally with the journal.
 
 ## Provider contract & webhooks

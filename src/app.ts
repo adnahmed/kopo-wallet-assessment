@@ -35,7 +35,8 @@ export function createApp(service: WalletService, webhookSecret: string) {
   app.post('/transfers', async (req, res) => {
     const key = req.get('Idempotency-Key');
     if (!key || !/^[\x21-\x7E]{1,120}$/.test(key)) throw new DomainError(400, 'IDEMPOTENCY_KEY_REQUIRED');
-    const result = await service.transfer(key, transferSchema.parse(req.body));
+    const result = await (service.replayTransfer(key, req.body)
+      ?? service.transfer(key, transferSchema.parse(req.body)));
     res.status(result.status).json(result.body);
   });
   app.post('/topups', (req, res) => res.status(201).json(service.createTopup(topupSchema.parse(req.body))));
