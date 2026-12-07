@@ -7,7 +7,7 @@ durability across crashes, or distributed correctness.
 ## Executed checks
 
 - npm run typecheck — exit 0.
-- npm test — 26 tests, 26 passed, 0 failed/skipped/cancelled.
+- npm test — 32 tests, 32 passed, 0 failed/skipped/cancelled (including the review audit).
 - npm run build — exit 0.
 - npm run demo — exit 0; actual loopback HTTP top-ups and transfer, Alice 7000
   minor units / Bob 5000; provider-only, internal-only and amount mismatch present.
@@ -23,6 +23,10 @@ failure replay, changed-body conflicts, full/partial out-of-order refund transit
 duplicate success suppression, spent-funds receivable recovery via both funding paths,
 quarantine, exact raw HMAC bytes, UTC settlement dates, duplicate report rejection,
 nonnegative concurrent accounting, immutable snapshots and safe-integer aggregation.
+- The review audit additionally exercised USD/NGN isolation, authenticated invalid
+  webhook payloads, queued-before-settlement behavior, gross reconciliation after
+  full refunds, and 500 deterministic mixed operations against an independent
+  wallet/debt model; no discrepancies were found.
 
 ## Review findings / boundaries
 
